@@ -22,7 +22,7 @@ tidak mengirim JavaScript ke pengunjung.
 
 ## Menjalankan secara lokal
 
-Butuh Node.js **22.12+**.
+Butuh Node.js **22.23.4+**.
 
 ```bash
 npm install
@@ -69,7 +69,7 @@ Catatan:
 3. Isi pengaturan build:
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-   - **Node.js version:** 22 (sudah diatur lewat `.node-version`)
+   - **Node.js version:** 22.23.4 (sudah diatur lewat `.node-version`)
 4. Setelah deploy pertama berhasil, buka **Custom domains** dan tambahkan
    `blog.prankchatml.my.id`. Kalau DNS domain ada di Cloudflare, record-nya
    dibuat otomatis; kalau tidak, tambahkan CNAME `blog` ke alamat
