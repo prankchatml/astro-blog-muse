@@ -1,0 +1,26 @@
+---
+import TagList from './TagList.astro';
+import { formatDate, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+
+<li class="post-row">
+  <div class="post-meta">
+    <time datetime={post.data.pubDate.toISOString()}>
+      {formatDate(post.data.pubDate)}
+    </time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime(post)} menit baca</span>
+    {post.data.draft && <span>[draft]</span>}
+  </div>
+  <h3 class="post-title">
+    <a href={`/${post.id}/`}>{post.data.title}</a>
+  </h3>
+  <p class="post-description">{post.data.description}</p>
+  <TagList tags={post.data.tags} />
+</li>

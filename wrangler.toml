@@ -1,0 +1,7 @@
+# Konfigurasi opsional kalau deploy pakai Wrangler CLI.
+# Kalau pakai integrasi Git di Cloudflare Pages, file ini tidak wajib:
+#   Build command: npm run build
+#   Build output directory: dist
+name = "astro-blog-muse"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-24"

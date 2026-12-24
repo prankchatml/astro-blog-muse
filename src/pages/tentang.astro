@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaGenerator from '../components/CtaGenerator.astro';
+import { MAIN_SITE_URL } from '../consts';
+---
+
+<BaseLayout
+  title="Tentang"
+  description="Tentang MLBB Chat Blog — blog pendukung MLBB Chat Prank Generator."
+>
+  <div class="container">
+    <article class="article">
+      <h1>Tentang blog ini</h1>
+      <div class="prose">
+        <p>
+          Blog ini adalah blog pendukung
+          <a href={MAIN_SITE_URL}>MLBB Chat Prank Generator</a>, alat untuk
+          membuat chat palsu seolah-olah musuh yang berbicara di Mobile
+          Legends. Di sini kami menulis tutorial, tips, dan penjelasan seputar
+          cara pakainya — termasuk hal-hal yang sering bikin bingung, seperti
+          peringatan batas 60 karakter dan perbedaan kata "Semua" dan "All".
+        </p>
+        <p>
+          Semua yang ada di sini dibuat untuk bersenang-senang. Gunakan dengan
+          bijak, jangan dipakai untuk merugikan atau mengganggu pemain lain,
+          dan ingat bahwa orang lain bisa saja menyadari chat tersebut palsu.
+        </p>
+        <p>
+          Blog ini tidak berafiliasi dengan Moonton. Mobile Legends: Bang Bang
+          adalah merek dagang milik pemiliknya masing-masing.
+        </p>
+      </div>
+      <CtaGenerator />
+    </article>
+  </div>
+</BaseLayout>

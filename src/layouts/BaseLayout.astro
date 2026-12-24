@@ -1,0 +1,148 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  MAIN_SITE_URL,
+  DEFAULT_OG_IMAGE,
+} from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** 'website' untuk halaman biasa, 'article' untuk artikel */
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = DEFAULT_OG_IMAGE,
+  type = 'website',
+  pubDate,
+  updatedDate,
+  tags = [],
+  noindex = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${SITE_TITLE}` : SITE_TITLE;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE_TITLE}
+      href="/rss.xml"
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#000000" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    {
+      type === 'article' && pubDate && (
+        <meta
+          property="article:published_time"
+          content={pubDate.toISOString()}
+        />
+      )
+    }
+    {
+      type === 'article' && updatedDate && (
+        <meta
+          property="article:modified_time"
+          content={updatedDate.toISOString()}
+        />
+      )
+    }
+    {
+      type === 'article' &&
+        tags.map((tag) => <meta property="article:tag" content={tag} />)
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+    <header class="site-header">
+      <div class="container">
+        <a class="logo" href="/">
+          <span class="logo-tag">[Blog]</span> MLBB Chat
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+            Artikel
+          </a>
+          <a
+            href="/tag/"
+            aria-current={pathname.startsWith('/tag') ? 'page' : undefined}
+          >
+            Tag
+          </a>
+          <a
+            href="/tentang/"
+            aria-current={pathname === '/tentang/' ? 'page' : undefined}
+          >
+            Tentang
+          </a>
+          <a href="/rss.xml">RSS</a>
+          <a class="nav-cta" href={MAIN_SITE_URL}>Generator</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="konten">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <nav aria-label="Navigasi footer">
+          <a href={MAIN_SITE_URL}>Generator Chat</a>
+          <a href="/">Artikel</a>
+          <a href="/tag/">Tag</a>
+          <a href="/tentang/">Tentang</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="/sitemap-index.xml">Sitemap</a>
+          <a href={`${MAIN_SITE_URL}/privacy.html`}>Privasi</a>
+          <a href={`${MAIN_SITE_URL}/terms.html`}>Ketentuan</a>
+          <a href={`${MAIN_SITE_URL}/contact.html`}>Kontak</a>
+        </nav>
+        <p>
+          © {new Date().getFullYear()} MLBB Chat Prank Generator. Dibuat untuk
+          bersenang-senang — gunakan dengan bijak. Blog ini tidak berafiliasi
+          dengan Moonton.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

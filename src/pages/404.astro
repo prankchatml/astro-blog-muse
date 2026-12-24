@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Halaman tidak ditemukan" noindex>
+  <div class="container">
+    <section class="hero">
+      <h1>404</h1>
+      <div class="chat-log" aria-hidden="true">
+        <div class="chat-line">
+          <span class="chat-enemy">[Semua]nickmusuh (Hirara):</span>
+          <span class="chat-text">halaman ini nggak ada, bro</span>
+        </div>
+      </div>
+      <p class="lede">
+        Halaman yang kamu cari tidak ditemukan. Mungkin sudah dipindah, atau
+        alamatnya salah ketik.
+      </p>
+      <div class="hero-actions">
+        <a class="button-primary" href="/">Kembali ke artikel</a>
+        <a class="button-secondary" href="/tag/">Jelajahi tag</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

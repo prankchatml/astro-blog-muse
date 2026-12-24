@@ -1,0 +1,673 @@
+/*
+  Bahasa visual blog ini meneruskan website utama (prankchatml.my.id):
+  hitam pekat, teks terang, garis tipis, Geist + Geist Mono.
+  Motif khasnya diambil dari dunia chat in-game Mobile Legends:
+  awalan [Semua] berwarna biru untuk chat sendiri dan merah untuk musuh.
+*/
+
+:root {
+  --bg: #000;
+  --panel: #111;
+  --text: #ededed;
+  --muted: #9a9a9a;
+  --faint: #6e6e6e;
+  --border: #2a2a2a;
+  --self: #5b9cf0; /* biru chat sendiri */
+  --enemy: #ff5a5f; /* merah chat musuh */
+  --font-sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', monospace;
+  --width: 720px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--self);
+  color: #000;
+}
+
+a {
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--self);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--text);
+  color: #000;
+  padding: 10px 16px;
+  z-index: 10;
+  font-size: 13px;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.logo .logo-tag {
+  color: var(--self);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.site-nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--text);
+}
+
+.site-nav a.nav-cta {
+  color: #000;
+  background: var(--text);
+  font-weight: 600;
+}
+
+.site-nav a.nav-cta:hover {
+  background: #fff;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  padding: 64px 0 8px;
+}
+
+.hero h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(44px, 9vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.hero .lede {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 56ch;
+  margin-top: 20px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.button-primary {
+  background: var(--text);
+  color: #000;
+  font-weight: 600;
+  border: 1px solid var(--text);
+}
+
+.button-primary:hover {
+  background: #fff;
+}
+
+.button-secondary {
+  background: none;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.button-secondary:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+/* Panel chat in-game: elemen khas blog ini */
+.chat-log {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 40px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.chat-line {
+  white-space: nowrap;
+}
+
+.chat-self {
+  color: var(--self);
+  font-weight: 500;
+}
+
+.chat-enemy {
+  color: var(--enemy);
+  font-weight: 500;
+}
+
+.chat-text {
+  color: #fff;
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.chat-log .chat-line {
+  animation: chat-in 0.35s ease both;
+}
+
+.chat-log .chat-line:nth-child(2) {
+  animation-delay: 0.45s;
+}
+
+.chat-log .chat-line:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .chat-log .chat-line {
+    animation: none;
+  }
+}
+
+/* ---------- daftar artikel ---------- */
+
+.section {
+  padding: 48px 0 8px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.post-list {
+  list-style: none;
+}
+
+.post-row {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+}
+
+.post-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.post-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 12px;
+  color: var(--faint);
+  margin-bottom: 8px;
+}
+
+.post-title {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.post-title a {
+  text-decoration: none;
+}
+
+.post-title a:hover {
+  color: var(--self);
+}
+
+.post-description {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 8px;
+  max-width: 62ch;
+}
+
+.tag-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin-top: 14px;
+}
+
+.tag-list a {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+
+.tag-list a:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.tag-list .tag-count {
+  color: var(--faint);
+}
+
+.empty-state {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 32px 24px;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 24px 0 48px;
+}
+
+/* ---------- paginasi ---------- */
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 0 56px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pagination a {
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 16px;
+}
+
+.pagination a:hover {
+  border-color: var(--muted);
+}
+
+/* ---------- artikel ---------- */
+
+.article {
+  padding: 56px 0 0;
+}
+
+.article h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(34px, 6.5vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.article .standfirst {
+  color: var(--muted);
+  font-size: 16px;
+  margin-top: 18px;
+  max-width: 60ch;
+}
+
+.article-cover {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 32px;
+}
+
+.toc {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-top: 36px;
+  font-size: 13px;
+}
+
+.toc p {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.toc ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--text);
+}
+
+.toc .toc-depth-3 {
+  padding-left: 18px;
+}
+
+.prose {
+  margin-top: 40px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: #d6d6d6;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-sans);
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  scroll-margin-top: 24px;
+}
+
+.prose h2 {
+  font-size: 28px;
+  margin-top: 1.8em;
+}
+
+.prose h3 {
+  font-size: 21px;
+  margin-top: 1.6em;
+}
+
+.prose a {
+  color: var(--self);
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--self);
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.prose pre {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.4em 0;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.prose th {
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* Kotak ajakan ke generator, bergaya chat in-game */
+.cta-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin: 48px 0 0;
+}
+
+.cta-box .chat-line {
+  font-size: 14px;
+  margin-bottom: 16px;
+  white-space: normal;
+}
+
+.cta-box p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+  max-width: 56ch;
+}
+
+.article-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.article-nav a {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  text-decoration: none;
+  display: block;
+}
+
+.article-nav a:hover {
+  border-color: var(--muted);
+}
+
+.article-nav .nav-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.article-nav .nav-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.article-nav .nav-next {
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .article-nav {
+    grid-template-columns: 1fr;
+  }
+  .article-nav .nav-next {
+    text-align: left;
+  }
+  .hero {
+    padding-top: 44px;
+  }
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  margin-top: 72px;
+  border-top: 1px solid var(--border);
+  padding: 32px 0 40px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.site-footer a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.site-footer a:hover {
+  color: var(--text);
+}

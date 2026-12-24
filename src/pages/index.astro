@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import CtaGenerator from '../components/CtaGenerator.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL, MAIN_SITE_URL } from '../consts';
+import { getPublishedPosts, getAllTags } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const latest = posts.slice(0, 10);
+const tags = getAllTags(posts);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  url: SITE_URL,
+  inLanguage: 'id-ID',
+};
+---
+
+<BaseLayout>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <div class="container">
+    <section class="hero">
+      <h1>MLBB Chat<br />Blog</h1>
+      <p class="lede">
+        Artikel, tutorial, dan tips seputar chat prank Mobile Legends — cara
+        membuat chat palsu seolah-olah musuh yang berbicara, mengatasi batas
+        60 karakter, dan hal-hal yang perlu kamu tahu sebelum mencobanya.
+      </p>
+      <div class="hero-actions">
+        <a class="button-primary" href={MAIN_SITE_URL}>Buka generator chat</a>
+        <a class="button-secondary" href="#artikel-terbaru">Baca artikel</a>
+      </div>
+
+      <div class="chat-log" aria-hidden="true">
+        <div class="chat-line">
+          <span class="chat-self">[Semua]Kamu (Hirara):</span>
+          <span class="chat-text">p</span>
+        </div>
+        <div class="chat-line">
+          <span class="chat-enemy">[Semua]nickmusuh (Hirara):</span>
+          <span class="chat-text">hoammm</span>
+        </div>
+        <div class="chat-line">
+          <span class="chat-self">[Blog]MLBB Chat:</span>
+          <span class="chat-text">cara bikinnya ada di artikel di bawah</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="artikel-terbaru">
+      <h2 class="section-title">Artikel terbaru</h2>
+      {
+        latest.length > 0 ? (
+          <ul class="post-list">
+            {latest.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </ul>
+        ) : (
+          <div class="empty-state">
+            Belum ada artikel. Tambahkan file Markdown di
+            <code>src/content/blog/</code> untuk menerbitkan artikel pertama.
+          </div>
+        )
+      }
+      {
+        posts.length > latest.length && (
+          <div class="pagination">
+            <span>
+              Menampilkan {latest.length} dari {posts.length} artikel
+            </span>
+            <a href="/artikel/2/">Artikel lebih lama →</a>
+          </div>
+        )
+      }
+    </section>
+
+    {
+      tags.length > 0 && (
+        <section class="section">
+          <h2 class="section-title">Jelajahi tag</h2>
+          <ul class="tag-list">
+            {tags.map((tag) => (
+              <li>
+                <a href={`/tag/${tag.slug}/`}>
+                  #{tag.name} <span class="tag-count">({tag.count})</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <CtaGenerator />
+  </div>
+</BaseLayout>

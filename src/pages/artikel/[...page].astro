@@ -1,0 +1,64 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { POSTS_PER_PAGE } from '../../consts';
+import { getPublishedPosts, type Post } from '../../lib/posts';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPublishedPosts();
+  return paginate(posts, { pageSize: POSTS_PER_PAGE });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: {
+    data: Post[];
+    currentPage: number;
+    lastPage: number;
+    url: { prev?: string; next?: string };
+  };
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout
+  title={page.currentPage > 1 ? `Artikel — Halaman ${page.currentPage}` : 'Artikel'}
+  description="Semua artikel di MLBB Chat Blog."
+>
+  <div class="container">
+    <section class="hero">
+      <h1>Artikel</h1>
+      <p class="lede">
+        Semua tulisan di blog ini, dari yang terbaru.
+        {page.lastPage > 1 && ` Halaman ${page.currentPage} dari ${page.lastPage}.`}
+      </p>
+    </section>
+
+    <section class="section">
+      <ul class="post-list">
+        {page.data.map((post) => <PostCard post={post} />)}
+      </ul>
+
+      {
+        page.lastPage > 1 && (
+          <nav class="pagination" aria-label="Paginasi artikel">
+            {page.url.prev ? (
+              <a href={page.url.prev}>← Lebih baru</a>
+            ) : (
+              <span />
+            )}
+            <span>
+              {page.currentPage} / {page.lastPage}
+            </span>
+            {page.url.next ? (
+              <a href={page.url.next}>Lebih lama →</a>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>

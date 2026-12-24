@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import {
+  getPublishedPosts,
+  getAllTags,
+  getPostsByTag,
+  type Post,
+  type TagInfo,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return getAllTags(posts).map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag, posts: getPostsByTag(posts, tag.slug) },
+  }));
+}
+
+interface Props {
+  tag: TagInfo;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tag.name}`}
+  description={`Artikel dengan tag ${tag.name} di MLBB Chat Blog.`}
+>
+  <div class="container">
+    <section class="hero">
+      <h1>#{tag.name}</h1>
+      <p class="lede">
+        {posts.length} artikel dengan tag ini. <a href="/tag/">Lihat semua tag</a>
+      </p>
+    </section>
+
+    <section class="section">
+      <ul class="post-list">
+        {posts.map((post) => <PostCard post={post} />)}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

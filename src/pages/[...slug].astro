@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import TagList from '../components/TagList.astro';
+import CtaGenerator from '../components/CtaGenerator.astro';
+import { SITE_URL } from '../consts';
+import {
+  getPublishedPosts,
+  getRelatedPosts,
+  formatDate,
+  readingTime,
+  type Post,
+} from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // posts terurut terbaru dulu: "sebelumnya" = artikel lebih lama
+      older: posts[index + 1],
+      newer: posts[index - 1],
+      related: getRelatedPosts(post, posts),
+    },
+  }));
+}
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+  related: Post[];
+}
+
+const { post, older, newer, related } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const coverUrl = post.data.cover
+  ? new URL(post.data.cover.src, Astro.site).href
+  : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  ...(post.data.updatedDate && {
+    dateModified: post.data.updatedDate.toISOString(),
+  }),
+  ...(coverUrl && { image: coverUrl }),
+  inLanguage: 'id-ID',
+  mainEntityOfPage: `${SITE_URL}/${post.id}/`,
+  author: { '@type': 'Organization', name: 'MLBB Chat Prank Generator' },
+  publisher: { '@type': 'Organization', name: 'MLBB Chat Prank Generator' },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={coverUrl}
+  type="article"
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  tags={post.data.tags}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify(jsonLd)}
+  />
+  <div class="container">
+    <article class="article">
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post)} menit baca</span>
+        {
+          post.data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                diperbarui{' '}
+                <time datetime={post.data.updatedDate.toISOString()}>
+                  {formatDate(post.data.updatedDate)}
+                </time>
+              </span>
+            </>
+          )
+        }
+        {post.data.draft && <span>[draft — belum diterbitkan]</span>}
+      </div>
+
+      <h1>{post.data.title}</h1>
+      <p class="standfirst">{post.data.description}</p>
+      <TagList tags={post.data.tags} />
+
+      {
+        post.data.cover && (
+          <Image
+            class="article-cover"
+            src={post.data.cover}
+            alt={post.data.coverAlt ?? post.data.title}
+            widths={[480, 720, 1080]}
+            sizes="(max-width: 768px) 100vw, 720px"
+          />
+        )
+      }
+
+      {
+        toc.length > 2 && (
+          <nav class="toc" aria-label="Daftar isi">
+            <p>Daftar isi</p>
+            <ul>
+              {toc.map((heading) => (
+                <li class={`toc-depth-${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <CtaGenerator />
+
+      {
+        (older || newer) && (
+          <nav class="article-nav" aria-label="Artikel lain">
+            {older ? (
+              <a href={`/${older.id}/`}>
+                <span class="nav-label">← Artikel sebelumnya</span>
+                <span class="nav-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {newer && (
+              <a class="nav-next" href={`/${newer.id}/`}>
+                <span class="nav-label">Artikel berikutnya →</span>
+                <span class="nav-title">{newer.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section class="section">
+            <h2 class="section-title">Artikel terkait</h2>
+            <ul class="post-list">
+              {related.map((relatedPost) => (
+                <PostCard post={relatedPost} />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </article>
+  </div>
+</BaseLayout>
