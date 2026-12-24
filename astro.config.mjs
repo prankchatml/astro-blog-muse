@@ -9,6 +9,12 @@ export default defineConfig({
   // karena URL ini dipakai untuk canonical, sitemap, RSS, dan Open Graph.
   site: 'https://blog.prankchatml.my.id',
   integrations: [mdx(), sitemap()],
+  build: {
+    // CSS blog ini kecil (~3,6 KiB terkompresi), jadi di-inline ke HTML
+    // supaya tidak ada request stylesheet yang memblokir render pertama.
+    // Kalau CSS nanti membesar jauh, pertimbangkan kembali ke 'auto'.
+    inlineStylesheets: 'always',
+  },
   markdown: {
     shikiConfig: {
       theme: 'github-dark',
